@@ -12,6 +12,7 @@ type FunctionArgument = {
 
 export type FunctionBinding = {
     name: string;
+    nativeName?: string;
     arguments: FunctionArgument[];
     returnType: string;
     comments?: CommentBinding;
@@ -28,11 +29,11 @@ function getDefaultValue(param: FunctionArgument): string {
     defaultValue = defaultValue.replace("FLT_MIN", "Number.MIN_VALUE");
     defaultValue = defaultValue.replace("FLT_MAX", "Number.MAX_VALUE");
 
-    if (defaultValue === "NULL" && param.type === "const char*") {
+    if ((defaultValue === "NULL" || defaultValue === "nullptr") && param.type === "const char*") {
         return '""';
     }
 
-    if (defaultValue === "NULL") {
+    if (defaultValue === "NULL" || defaultValue === "nullptr") {
         return "null";
     }
 
@@ -40,7 +41,39 @@ function getDefaultValue(param: FunctionArgument): string {
         return `new ImVec2(0.0, 0.0)`;
     }
 
+    if (defaultValue === "IMPLOT_AUTO") {
+        return "-1";
+    }
+
+    if (defaultValue === "IMPLOT_AUTO_COL") {
+        return "new ImVec4(0, 0, 0, -1)";
+    }
+
+    if (defaultValue === "ImPlotCond_Once") {
+        return "1";
+    }
+
+    if (defaultValue === "ImPlotBin_Sturges") {
+        return "-2";
+    }
+
     if (defaultValue.startsWith("ImVec")) {
+        return `new ${defaultValue}`;
+    }
+
+    if (defaultValue.startsWith("ImPlotPoint(")) {
+        return `new ${defaultValue}`;
+    }
+
+    if (defaultValue.startsWith("ImPlotRange(")) {
+        return `new ${defaultValue}`;
+    }
+
+    if (defaultValue.startsWith("ImPlotRect(")) {
+        return `new ${defaultValue}`;
+    }
+
+    if (defaultValue.startsWith("ImPlotSpec(")) {
         return `new ${defaultValue}`;
     }
 

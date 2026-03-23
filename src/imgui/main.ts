@@ -13,6 +13,7 @@ import {
 import { getStructCodeTs } from "../generator/struct.ts";
 import { getStructCodeCpp } from "../generator/struct-cpp.ts";
 import { getTypedefCodeTs } from "../generator/typedef.ts";
+import { generateImPlotBindings } from "../implot/main.ts";
 import { filterData } from "./filter.ts";
 
 function getFreeTypeEnumTs(): string {
@@ -163,4 +164,6 @@ export function generateImGuiBindings(): void {
     mkdirSync("./bindgen/cpp", { recursive: true });
     writeFileSync("./bindgen/ts/imgui.ts", ts);
     writeFileSync("./bindgen/cpp/imgui.cpp", cpp);
+
+    generateImPlotBindings();
 }

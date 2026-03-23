@@ -22,15 +22,16 @@ function getFields(context: GeneratorContext, struct: StructBinding): string {
             if (config?.override?.cpp) return config.override.cpp.join("");
 
             const type = field.type;
+            const nativeName = field.nativeName ?? field.name;
 
             const getter =
                 `.function("get_${field.name}", override([](${struct.name} const* self){\n` +
-                `    return self->${field.name};\n` +
+                `    return self->${nativeName};\n` +
                 `}), rvp_ref{}, allow_raw_ptrs{})\n`;
 
             const setter =
                 `.function("set_${field.name}", override([](${struct.name}* self, ${type} value){\n` +
-                `    self->${field.name} = value;\n` +
+                `    self->${nativeName} = value;\n` +
                 `}), allow_raw_ptrs{})\n`;
 
             return `${getter + setter}\n`;

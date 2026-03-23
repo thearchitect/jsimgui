@@ -10,6 +10,7 @@ const POINTER_MAP = new Map<string, string>([
     ["float[3]", "float"],
     ["float[4]", "float"],
     ["double*", "double"],
+    ["const double*", "double"],
     ["double[2]", "double"],
     ["double[3]", "double"],
     ["double[4]", "double"],
@@ -18,6 +19,14 @@ const POINTER_MAP = new Map<string, string>([
     ["int[3]", "int"],
     ["int[4]", "int"],
     ["unsigned int*", "unsigned int"],
+    ["const ImS8*", "ImS8"],
+    ["const ImU8*", "ImU8"],
+    ["const ImS16*", "ImS16"],
+    ["const ImU16*", "ImU16"],
+    ["const ImS32*", "ImS32"],
+    ["const ImU32*", "ImU32"],
+    ["const ImS64*", "ImS64"],
+    ["const ImU64*", "ImU64"],
 ]);
 
 function isPrimitivePointer(declaration: string): boolean {
@@ -94,6 +103,7 @@ export function getFunctionCodeCpp(
     if (config?.override?.cpp) return config.override.cpp.join("");
 
     const name = function_.name;
+    const nativeName = function_.nativeName ?? name;
     const parameters = getParameters(function_);
     const args = getArguments(function_);
     const preProcess = getPreProcess(function_);
@@ -106,22 +116,22 @@ export function getFunctionCodeCpp(
 
     const call = (() => {
         if (returnType === "void") {
-            return `    ${name}(${args});\n`;
+            return `    ${nativeName}(${args});\n`;
         }
 
         if (returnType === "const char*") {
             if (postProcess) {
-                return `    auto const ret = std::string(${name}(${args}));\n`;
+                return `    auto const ret = std::string(${nativeName}(${args}));\n`;
             }
 
-            return `    return std::string(${name}(${args}));\n`;
+            return `    return std::string(${nativeName}(${args}));\n`;
         }
 
         if (postProcess) {
-            return `    auto const ret = ${name}(${args});\n`;
+            return `    auto const ret = ${nativeName}(${args});\n`;
         }
 
-        return `    return ${name}(${args});\n`;
+        return `    return ${nativeName}(${args});\n`;
     })();
 
     const policies = (() => {

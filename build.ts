@@ -78,6 +78,7 @@ const buildData = () => {
                     "-I./third_party/imgui/backends",
                     "-I./third_party/dear_bindings",
                     "-I./third_party/imnodes",
+                    "-I./third_party/implot",
 
                     "-DJSIMGUI_BACKEND_WEBGL",
                     "-DJSIMGUI_BACKEND_WEBGPU",
@@ -175,6 +176,7 @@ const buildWasm = (cfg: BuildConfig) => {
         "./src/imgui/api/cpp/webgpu.cpp",
 
         "./bindgen/cpp/imgui.cpp",
+        cfg.extensions ? "./bindgen/cpp/implot.cpp" : "",
 
         "./third_party/imgui/imgui.cpp",
         "./third_party/imgui/imgui_demo.cpp",
@@ -192,6 +194,8 @@ const buildWasm = (cfg: BuildConfig) => {
 
         cfg.extensions ? "./src/imnodes/imnodes.cpp" : "",
         cfg.extensions ? "./third_party/imnodes/imnodes.cpp" : "",
+        cfg.extensions ? "./third_party/implot/implot.cpp" : "",
+        cfg.extensions ? "./third_party/implot/implot_items.cpp" : "",
     ] as const;
 
     const includeDirs = [
@@ -201,6 +205,7 @@ const buildWasm = (cfg: BuildConfig) => {
         "-I./third_party/imgui/backends",
         "-I./third_party/dear_bindings",
         "-I./third_party/imnodes",
+        "-I./third_party/implot",
     ] as const;
 
     const compilerFlags = [
@@ -208,6 +213,7 @@ const buildWasm = (cfg: BuildConfig) => {
         "-std=c++26",
 
         "-lembind",
+        "-fexceptions",
         `-sEXPORTED_RUNTIME_METHODS=FS,MEMFS,GL,WebGPU`,
         "-sENVIRONMENT=web",
         "-sWASM_BIGINT",

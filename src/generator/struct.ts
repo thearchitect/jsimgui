@@ -7,6 +7,7 @@ import { getTsType, isStructType } from "./util.ts";
 
 type StructField = {
     name: string;
+    nativeName?: string;
     type: string;
     comments?: CommentBinding;
 };
